@@ -413,19 +413,9 @@
 
       <div id="errorBox" class="alert alert-error" role="alert"></div>
 
-      <form
-        id="contestForm"
-        action="https://formsubmit.co/mjparadac22@gmail.com"
-        method="POST"
-        enctype="multipart/form-data"
-        novalidate
-      >
-        <!-- Configuración de FormSubmit -->
-        <input type="hidden" id="subjectInput" name="_subject" value="Nueva participación - Concurso de Fotografía" />
-        <input type="hidden" name="_template" value="table" />
-        <input type="hidden" name="_captcha" value="false" />
+      <form id="contestForm" novalidate>
         <!-- Campo honeypot invisible contra bots -->
-        <input type="text" name="_honey" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true" />
+        <input type="text" id="honeyInput" name="_honey" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true" />
 
         <div class="field">
           <label for="participantName">
@@ -519,23 +509,22 @@
     (() => {
       /**
        * Configuración arquitectónica centralizada.
-       * - transport: 'formsubmit' (envío multipart oficial) | 'apps_script' (Google Apps Script Web App)
-       * - appsScriptUrl: URL de tu Web App de Google Apps Script si decides no depender de FormSubmit
+       * - targetEmail: Correo que recibirá todas las fotografías del concurso
+       * - appsScriptUrl: URL de tu Web App publicada en Google Apps Script (termina en /exec)
        */
       const CONFIG = {
         targetEmail: 'mjparadac22@gmail.com',
-        transport: 'formsubmit',
-        appsScriptUrl: '',
+        appsScriptUrl: 'https://script.google.com/macros/s/AKfycbwZ4K-rGsE7K-3dnorvbq3Ys7XFvGvzTUOOuhPWK2e7Ne2nB06sC3cuhLq9Z316vzYjyw/exec',
         allowedMimeTypes: ['image/jpeg', 'image/png', 'image/webp'],
-        maxRawBytes: 25 * 1024 * 1024,     // 25 MB máximo de archivo original
+        maxRawBytes: 25 * 1024 * 1024,            // 25 MB máximo de archivo original
         optimizeThresholdBytes: 3.5 * 1024 * 1024, // Comprimir si supera 3.5 MB
-        maxTargetBytes: 3.8 * 1024 * 1024,  // Límite seguro para infraestructura serverless (~4.5 MB total)
-        maxImageDimension: 2400             // Lado máximo en px tras optimización
+        maxTargetBytes: 3.8 * 1024 * 1024,         // Tamaño óptimo para envío rápido y estable
+        maxImageDimension: 2400                    // Lado máximo en px tras optimización
       };
 
       const form = document.getElementById('contestForm');
       const nameInput = document.getElementById('participantName');
-      const subjectInput = document.getElementById('subjectInput');
+      const honeyInput = document.getElementById('honeyInput');
       const photoInput = document.getElementById('photoInput');
       const dropzone = document.getElementById('dropzone');
       const dropzoneEmpty = document.getElementById('dropzoneEmpty');
@@ -554,11 +543,6 @@
 
       let preparedFile = null;
       let previewObjectUrl = null;
-      const isLocalFileProtocol = window.location.protocol === 'file:';
-
-      if (isLocalFileProtocol && CONFIG.transport === 'formsubmit') {
-        localFileNotice.classList.add('visible');
-      }
 
       function showError(message) {
         errorBox.textContent = message;
@@ -779,6 +763,10 @@
         e.preventDefault();
         clearError();
 
+        if (honeyInput && honeyInput.value.trim() !== '') {
+          return;
+        }
+
         const participantName = nameInput.value.trim();
         if (participantName.length < 2) {
           showError('Por favor ingresa el nombre completo de la persona participante (mínimo 2 caracteres).');
@@ -792,67 +780,52 @@
           return;
         }
 
-        subjectInput.value = `Concurso de Fotografía - Participación de ${participantName}`;
-
-        // FormSubmit requiere envío multipart estándar (<form>) para adjuntar archivos binarios de forma fiable
-        // y mostrar su pantalla oficial de activación/confirmación.
-        if (CONFIG.transport === 'formsubmit') {
-          if (isLocalFileProtocol) {
-            showError(
-              'FormSubmit bloquea envíos abiertos desde el disco (file://). ' +
-              'Abre esta página mediante un servidor local (ej. http://localhost:8080) o publícala en HTTPS.'
-            );
-            return;
-          }
-          setLoading(true, 'Enviando fotografía...');
-          form.submit();
+        if (
+          !CONFIG.appsScriptUrl ||
+          CONFIG.appsScriptUrl.includes('PEGA_AQUI_TU_URL')
+        ) {
+          showError('Falta configurar la URL de Google Apps Script en CONFIG.appsScriptUrl dentro del archivo HTML.');
           return;
         }
 
-        if (CONFIG.transport === 'apps_script') {
-          if (!CONFIG.appsScriptUrl) {
-            showError('Falta configurar CONFIG.appsScriptUrl en el archivo HTML.');
-            return;
+        try {
+          setLoading(true, 'Enviando fotografía...');
+          const base64Data = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => {
+              const res = String(reader.result || '');
+              resolve(res.split(',')[1] || '');
+            };
+            reader.onerror = () => reject(new Error('No se pudo codificar la imagen para el envío.'));
+            reader.readAsDataURL(preparedFile);
+          });
+
+          const response = await fetch(CONFIG.appsScriptUrl, {
+            method: 'POST',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              targetEmail: CONFIG.targetEmail,
+              participantName,
+              filename: preparedFile.name,
+              mimeType: preparedFile.type,
+              base64Data
+            })
+          });
+
+          const data = await response.json().catch(() => ({ ok: response.ok }));
+          if (!response.ok || data.ok === false) {
+            throw new Error(data.error || 'No fue posible enviar la fotografía al servidor.');
           }
 
-          try {
-            setLoading(true, 'Enviando fotografía...');
-            const base64Data = await new Promise((resolve, reject) => {
-              const reader = new FileReader();
-              reader.onload = () => {
-                const res = String(reader.result || '');
-                resolve(res.split(',')[1] || '');
-              };
-              reader.onerror = () => reject(new Error('No se pudo codificar la imagen para el envío.'));
-              reader.readAsDataURL(preparedFile);
-            });
-
-            const response = await fetch(CONFIG.appsScriptUrl, {
-              method: 'POST',
-              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify({
-                targetEmail: CONFIG.targetEmail,
-                participantName,
-                filename: preparedFile.name,
-                mimeType: preparedFile.type,
-                base64Data
-              })
-            });
-
-            const data = await response.json().catch(() => ({ ok: response.ok }));
-            if (!response.ok || data.ok === false) {
-              throw new Error(data.error || 'No fue posible enviar la fotografía al servidor.');
-            }
-
-            form.style.display = 'none';
-            localFileNotice.classList.remove('visible');
-            successMessage.textContent = `Gracias, ${participantName}. Tu fotografía "${preparedFile.name}" fue enviada correctamente a ${CONFIG.targetEmail}.`;
-            successPanel.classList.add('visible');
-          } catch (err) {
-            showError(err.message || 'Ocurrió un error inesperado al enviar tu participación.');
-          } finally {
-            setLoading(false);
-          }
+          form.style.display = 'none';
+          localFileNotice.classList.remove('visible');
+          successMessage.textContent = `Gracias, ${participantName}. Tu fotografía "${preparedFile.name}" fue enviada correctamente a ${CONFIG.targetEmail}.`;
+          successPanel.classList.add('visible');
+        } catch (err) {
+          showError(err.message || 'Ocurrió un error inesperado al enviar tu participación.');
+        } finally {
+          setLoading(false);
         }
       });
 
@@ -862,9 +835,6 @@
         clearError();
         successPanel.classList.remove('visible');
         form.style.display = 'block';
-        if (isLocalFileProtocol && CONFIG.transport === 'formsubmit') {
-          localFileNotice.classList.add('visible');
-        }
         nameInput.focus();
       });
     })();
