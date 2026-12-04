@@ -401,14 +401,14 @@
 <body>
   <main class="container">
     <header class="hero">
-      <span class="badge">Bootcamp - FUSALMO</span>
+      <span class="badge">Convocatoria Oficial</span>
       <h1>Concurso de Fotografía</h1>
       <p>Ingresa tu nombre y sube tu fotografía para participar en el concurso.</p>
     </header>
 
     <section class="content">
       <div id="localFileNotice" class="alert alert-warning" role="status">
-        Estás abriendo este archivo directamente desde tu disco (<code>file://</code>). Al enviar, el navegador usará el envío directo del formulario; para una experiencia sin recarga de página, publícalo en un servidor web (HTTPS).
+        <strong>Atención:</strong> Estás abriendo el archivo desde tu disco (<code>file://</code>). FormSubmit requiere que la página se abra desde un servidor web (<code>http://localhost</code> o <code>https://</code>) para procesar el envío y enviar el correo de activación.
       </div>
 
       <div id="errorBox" class="alert alert-error" role="alert"></div>
@@ -498,7 +498,7 @@
         </button>
 
         <p class="footer-note">
-          Gracias por enviar tu fotografía
+          La participación se enviará al correo oficial del concurso: <strong>milton.parada@fusalmo.org</strong>
         </p>
       </form>
 
@@ -519,13 +519,13 @@
     (() => {
       /**
        * Configuración arquitectónica centralizada.
-       * - transport: 'formsubmit' (sin backend propio) | 'custom' (para endpoint propio / Google Apps Script)
-       * - customEndpoint: URL de API propia si en el futuro migras fuera de FormSubmit
+       * - transport: 'formsubmit' (envío multipart oficial) | 'apps_script' (Google Apps Script Web App)
+       * - appsScriptUrl: URL de tu Web App de Google Apps Script si decides no depender de FormSubmit
        */
       const CONFIG = {
         targetEmail: 'milton.parada@fusalmo.org',
         transport: 'formsubmit',
-        customEndpoint: '',
+        appsScriptUrl: '',
         allowedMimeTypes: ['image/jpeg', 'image/png', 'image/webp'],
         maxRawBytes: 25 * 1024 * 1024,     // 25 MB máximo de archivo original
         optimizeThresholdBytes: 3.5 * 1024 * 1024, // Comprimir si supera 3.5 MB
@@ -794,53 +794,65 @@
 
         subjectInput.value = `Concurso de Fotografía - Participación de ${participantName}`;
 
-        // Si se abre localmente via file:// con FormSubmit, usar envío HTTP tradicional del formulario para evitar bloqueo CORS de origen null.
-        if (CONFIG.transport === 'formsubmit' && isLocalFileProtocol) {
+        // FormSubmit requiere envío multipart estándar (<form>) para adjuntar archivos binarios de forma fiable
+        // y mostrar su pantalla oficial de activación/confirmación.
+        if (CONFIG.transport === 'formsubmit') {
+          if (isLocalFileProtocol) {
+            showError(
+              'FormSubmit bloquea envíos abiertos desde el disco (file://). ' +
+              'Abre esta página mediante un servidor local (ej. http://localhost:8080) o publícala en HTTPS.'
+            );
+            return;
+          }
           setLoading(true, 'Enviando fotografía...');
           form.submit();
           return;
         }
 
-        const endpoint = CONFIG.transport === 'custom' && CONFIG.customEndpoint
-          ? CONFIG.customEndpoint
-          : `https://formsubmit.co/ajax/${encodeURIComponent(CONFIG.targetEmail)}`;
-
-        const payload = new FormData();
-        payload.append('Nombre del Participante', participantName);
-        payload.append('attachment', preparedFile, preparedFile.name);
-        payload.append('_subject', subjectInput.value);
-        payload.append('_template', 'table');
-        payload.append('_captcha', 'false');
-        payload.append('_honey', '');
-
-        try {
-          setLoading(true, 'Enviando fotografía...');
-
-          const response = await fetch(endpoint, {
-            method: 'POST',
-            body: payload,
-            headers: {
-              Accept: 'application/json'
-            }
-          });
-
-          const data = await response.json().catch(() => ({}));
-
-          if (!response.ok || data.success === false || data.success === 'false') {
-            throw new Error(
-              data.message ||
-              'No fue posible enviar la fotografía en este momento. Verifica tu conexión o inténtalo nuevamente.'
-            );
+        if (CONFIG.transport === 'apps_script') {
+          if (!CONFIG.appsScriptUrl) {
+            showError('Falta configurar CONFIG.appsScriptUrl en el archivo HTML.');
+            return;
           }
 
-          form.style.display = 'none';
-          localFileNotice.classList.remove('visible');
-          successMessage.textContent = `Gracias, ${participantName}. Tu fotografía "${preparedFile.name}" fue enviada correctamente a ${CONFIG.targetEmail}.`;
-          successPanel.classList.add('visible');
-        } catch (err) {
-          showError(err.message || 'Ocurrió un error inesperado al enviar tu participación.');
-        } finally {
-          setLoading(false);
+          try {
+            setLoading(true, 'Enviando fotografía...');
+            const base64Data = await new Promise((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = () => {
+                const res = String(reader.result || '');
+                resolve(res.split(',')[1] || '');
+              };
+              reader.onerror = () => reject(new Error('No se pudo codificar la imagen para el envío.'));
+              reader.readAsDataURL(preparedFile);
+            });
+
+            const response = await fetch(CONFIG.appsScriptUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({
+                targetEmail: CONFIG.targetEmail,
+                participantName,
+                filename: preparedFile.name,
+                mimeType: preparedFile.type,
+                base64Data
+              })
+            });
+
+            const data = await response.json().catch(() => ({ ok: response.ok }));
+            if (!response.ok || data.ok === false) {
+              throw new Error(data.error || 'No fue posible enviar la fotografía al servidor.');
+            }
+
+            form.style.display = 'none';
+            localFileNotice.classList.remove('visible');
+            successMessage.textContent = `Gracias, ${participantName}. Tu fotografía "${preparedFile.name}" fue enviada correctamente a ${CONFIG.targetEmail}.`;
+            successPanel.classList.add('visible');
+          } catch (err) {
+            showError(err.message || 'Ocurrió un error inesperado al enviar tu participación.');
+          } finally {
+            setLoading(false);
+          }
         }
       });
 
