@@ -1,275 +1,861 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Informe de Seguimiento | Proyecto Agustine</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-        body { font-family: 'Inter', sans-serif; }
-    </style>
-</head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Concurso de Fotografía — Envío de Participación</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --bg-accent: #16202a;
+      --surface: #ffffff;
+      --surface-muted: #f6f8fa;
+      --text: #111827;
+      --text-muted: #4b5563;
+      --border: #d1d5db;
+      --border-focus: #0f766e;
+      --primary: #0f766e;
+      --primary-hover: #0d5e58;
+      --primary-soft: #ecfdf5;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --warning: #92400e;
+      --warning-soft: #fffbeb;
+      --success: #065f46;
+      --success-soft: #ecfdf5;
+      --radius: 14px;
+      --shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.45);
+    }
 
-    <!-- Header / Navbar -->
-    <header class="bg-indigo-900 text-white shadow-md">
-        <div class="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8">
-            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                <div>
-                    <span class="bg-indigo-700 text-indigo-100 text-xs font-semibold px-2.5 py-1 rounded-full uppercase tracking-wider">Proyecto Agustine – Componente 1</span>
-                    <h1 class="text-2xl sm:text-3xl font-bold mt-2">Informe de Seguimiento de Actividades Socioformativas</h1>
-                    <p class="text-indigo-200 text-sm mt-1">Cohortes 2, 1 y 0</p>
-                </div>
-                <div class="flex items-center gap-3 bg-indigo-800/60 p-3 rounded-lg border border-indigo-700/50 self-start md:self-auto">
-                    <i data-lucide="calendar" class="w-5 h-5 text-indigo-300"></i>
-                    <span class="text-sm font-medium">Estado General de Cohortes</span>
-                </div>
-            </div>
-        </div>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(15, 118, 110, 0.28), transparent 42%),
+        radial-gradient(circle at 85% 80%, rgba(217, 119, 6, 0.18), transparent 40%),
+        linear-gradient(160deg, var(--bg) 0%, var(--bg-accent) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      line-height: 1.5;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 580px;
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .hero {
+      padding: 28px 28px 22px;
+      background: linear-gradient(135deg, #0f172a 0%, #134e4a 100%);
+      color: #ffffff;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: 1.6rem;
+      line-height: 1.2;
+      font-weight: 700;
+    }
+
+    .hero p {
+      margin: 0;
+      font-size: 0.95rem;
+      color: rgba(255, 255, 255, 0.86);
+    }
+
+    .content {
+      padding: 26px 28px 28px;
+    }
+
+    .alert {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      margin-bottom: 18px;
+      border: 1px solid transparent;
+    }
+
+    .alert.visible {
+      display: block;
+    }
+
+    .alert-error {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .alert-warning {
+      background: var(--warning-soft);
+      color: var(--warning);
+      border-color: #fde68a;
+    }
+
+    .field {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.94rem;
+      margin-bottom: 7px;
+      color: var(--text);
+    }
+
+    .required-mark {
+      color: var(--danger);
+      margin-left: 2px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 11px 14px;
+      font-size: 1rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.16);
+    }
+
+    .hint {
+      margin-top: 6px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .dropzone {
+      position: relative;
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      background: var(--surface-muted);
+      padding: 28px 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .dropzone:hover,
+    .dropzone:focus-visible,
+    .dropzone.dragover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      outline: none;
+    }
+
+    .dropzone.has-file {
+      padding: 14px;
+      border-style: solid;
+      border-color: #99f6e4;
+      background: #f8fafc;
+      cursor: default;
+    }
+
+    .file-input-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .dropzone-icon {
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: #e6f4f1;
+      color: var(--primary);
+    }
+
+    .dropzone-title {
+      font-weight: 600;
+      font-size: 0.96rem;
+      margin: 0 0 4px;
+    }
+
+    .dropzone-subtitle {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .preview-card {
+      display: none;
+      text-align: left;
+    }
+
+    .preview-card.visible {
+      display: block;
+    }
+
+    .preview-image-wrap {
+      width: 100%;
+      max-height: 280px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .preview-image-wrap img {
+      max-width: 100%;
+      max-height: 280px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .preview-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .preview-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .preview-filename {
+      font-weight: 600;
+      font-size: 0.9rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .preview-details {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .btn-secondary {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: #f3f4f6;
+    }
+
+    .btn-primary {
+      width: 100%;
+      appearance: none;
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 13px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: background-color 0.15s ease, transform 0.08s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.68;
+      cursor: not-allowed;
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      display: none;
+    }
+
+    .btn-primary.loading .spinner {
+      display: inline-block;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .success-panel {
+      display: none;
+      text-align: center;
+      padding: 12px 4px;
+    }
+
+    .success-panel.visible {
+      display: block;
+    }
+
+    .success-icon {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background: var(--success-soft);
+      color: var(--success);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .success-panel h2 {
+      margin: 0 0 8px;
+      font-size: 1.3rem;
+      color: var(--text);
+    }
+
+    .success-panel p {
+      margin: 0 0 20px;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .footer-note {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid #e5e7eb;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    @media (max-width: 480px) {
+      .hero,
+      .content {
+        padding-left: 20px;
+        padding-right: 20px;
+      }
+      .hero h1 {
+        font-size: 1.38rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="hero">
+      <span class="badge">Convocatoria Oficial</span>
+      <h1>Concurso de Fotografía</h1>
+      <p>Ingresa tu nombre y sube tu fotografía para participar en el concurso.</p>
     </header>
 
-    <!-- Main Container -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow w-full">
+    <section class="content">
+      <div id="localFileNotice" class="alert alert-warning" role="status">
+        Estás abriendo este archivo directamente desde tu disco (<code>file://</code>). Al enviar, el navegador usará el envío directo del formulario; para una experiencia sin recarga de página, publícalo en un servidor web (HTTPS).
+      </div>
 
-        <!-- Section 1: Resumen General de Avance -->
-        <section class="mb-10">
-            <h2 class="text-xl font-bold text-slate-900 mb-4 flex items-center gap-2">
-                <i data-lucide="bar-chart-3" class="w-6 h-6 text-indigo-600"></i>
-                1. Resumen general de avance
-            </h2>
+      <div id="errorBox" class="alert alert-error" role="alert"></div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-                <!-- Total Centros -->
-                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 flex items-center justify-between">
-                    <div>
-                        <p class="text-sm font-medium text-slate-500">Centros Registrados</p>
-                        <p class="text-3xl font-bold text-slate-900 mt-1">8</p>
-                        <p class="text-xs text-slate-400 mt-1">Distribuidos en 3 cohortes</p>
-                    </div>
-                    <div class="bg-indigo-50 p-3 rounded-xl text-indigo-600">
-                        <i data-lucide="school" class="w-8 h-8"></i>
-                    </div>
-                </div>
+      <form
+        id="contestForm"
+        action="https://formsubmit.co/milton.parada@fusalmo.org"
+        method="POST"
+        enctype="multipart/form-data"
+        novalidate
+      >
+        <!-- Configuración de FormSubmit -->
+        <input type="hidden" id="subjectInput" name="_subject" value="Nueva participación - Concurso de Fotografía" />
+        <input type="hidden" name="_template" value="table" />
+        <input type="hidden" name="_captcha" value="false" />
+        <!-- Campo honeypot invisible contra bots -->
+        <input type="text" name="_honey" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true" />
 
-                <!-- Centros Completados -->
-                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 flex items-center justify-between">
-                    <div>
-                        <p class="text-sm font-medium text-slate-500">Centros Completados</p>
-                        <p class="text-3xl font-bold text-emerald-600 mt-1">6</p>
-                        <p class="text-xs text-emerald-600 mt-1">Proceso finalizado con éxito</p>
-                    </div>
-                    <div class="bg-emerald-50 p-3 rounded-xl text-emerald-600">
-                        <i data-lucide="check-circle-2" class="w-8 h-8"></i>
-                    </div>
-                </div>
-
-                <!-- Centros con Seguimiento -->
-                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 flex items-center justify-between">
-                    <div>
-                        <p class="text-sm font-medium text-slate-500">Requieren Seguimiento</p>
-                        <p class="text-3xl font-bold text-amber-600 mt-1">2</p>
-                        <p class="text-xs text-amber-600 mt-1">Pendientes de sesiones o evidencias</p>
-                    </div>
-                    <div class="bg-amber-50 p-3 rounded-xl text-amber-600">
-                        <i data-lucide="alert-circle" class="w-8 h-8"></i>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Alerta Prioridad de Seguimiento -->
-            <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-xl shadow-sm">
-                <div class="flex items-start">
-                    <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-600 mt-0.5 mr-3 flex-shrink-0"></i>
-                    <div>
-                        <h3 class="text-sm font-bold text-amber-800">Prioridad de seguimiento:</h3>
-                        <p class="text-sm text-amber-700 mt-1">
-                            En la <strong>Cohorte 2</strong>, el <strong>Complejo Educativo Cantón Hato Nuevo</strong> y el <strong>Centro Escolar Alberto Recino H (Grupo 1)</strong> tienen pendientes completar sesiones o entregas finales. En el caso de Alberto Recino H, el Grupo 2 ya completó las tres sesiones.
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Section 2: Cohorte 2 – Estado de avance por centro educativo -->
-        <section class="mb-10">
-            <h2 class="text-xl font-bold text-slate-900 mb-6 flex items-center gap-2">
-                <i data-lucide="layers" class="w-6 h-6 text-indigo-600"></i>
-                2. Cohorte 2 – Estado de avance por centro educativo
-            </h2>
-
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-                <!-- 2.1 Cantón Hato Nuevo -->
-                <div class="bg-white rounded-xl shadow-sm border border-slate-200 flex flex-col justify-between overflow-hidden">
-                    <div>
-                        <div class="p-5 border-b border-slate-100 bg-amber-50/50 flex justify-between items-start">
-                            <div>
-                                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">Seguimiento pendiente</span>
-                                <h3 class="font-bold text-slate-900 text-lg mt-2">Complejo Educativo Cantón Hato Nuevo</h3>
-                            </div>
-                        </div>
-                        <div class="p-5">
-                            <table class="w-full text-sm text-left text-slate-600 mb-4">
-                                <thead class="text-xs uppercase bg-slate-100 text-slate-700">
-                                    <tr>
-                                        <th class="px-3 py-2 rounded-l-lg">Actividad o evidencia</th>
-                                        <th class="px-3 py-2 rounded-r-lg text-right">Estado</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="divide-y divide-slate-100">
-                                    <tr><td class="px-3 py-2">Sesión 1</td><td class="px-3 py-2 text-right font-medium text-emerald-600">Realizada</td></tr>
-                                    <tr><td class="px-3 py-2">Sesión 2</td><td class="px-3 py-2 text-right font-medium text-amber-600">Pendiente</td></tr>
-                                    <tr><td class="px-3 py-2">Sesión 3</td><td class="px-3 py-2 text-right font-medium text-amber-600">Pendiente</td></tr>
-                                    <tr><td class="px-3 py-2">Fotografías</td><td class="px-3 py-2 text-right font-medium text-emerald-600">Recibidas</td></tr>
-                                    <tr><td class="px-3 py-2">Evidencias de sesiones</td><td class="px-3 py-2 text-right font-medium text-amber-600">Pendientes</td></tr>
-                                    <tr><td class="px-3 py-2">Listado de asistencia</td><td class="px-3 py-2 text-right font-medium text-amber-600">Pendiente</td></tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                    <div class="p-4 bg-slate-50 border-t border-slate-100 text-xs text-slate-600">
-                        <strong class="text-slate-900">Pendiente principal:</strong> Completar las sesiones 2 y 3, así como entregar las evidencias y el listado de asistencia de estudiantes.
-                    </div>
-                </div>
-
-                <!-- 2.2 Centro Escolar Alberto Recino H -->
-                <div class="bg-white rounded-xl shadow-sm border border-slate-200 flex flex-col justify-between overflow-hidden">
-                    <div>
-                        <div class="p-5 border-b border-slate-100 bg-amber-50/50 flex justify-between items-start">
-                            <div>
-                                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">Seguimiento pendiente</span>
-                                <h3 class="font-bold text-slate-900 text-lg mt-2">Centro Escolar Alberto Recino H</h3>
-                            </div>
-                        </div>
-                        <div class="p-5 space-y-4">
-                            <!-- Grupo 1 -->
-                            <div>
-                                <h4 class="text-xs font-bold text-indigo-700 uppercase tracking-wider mb-2">Grupo 1</h4>
-                                <table class="w-full text-sm text-left text-slate-600">
-                                    <thead class="text-xs uppercase bg-slate-100 text-slate-700">
-                                        <tr><th class="px-2 py-1.5">Actividad / Evidencia</th><th class="px-2 py-1.5 text-right">Estado</th></tr>
-                                    </thead>
-                                    <tbody class="divide-y divide-slate-100 text-xs">
-                                        <tr><td class="px-2 py-1.5">Sesión 1</td><td class="px-2.5 py-1.5 text-right font-medium text-emerald-600">Realizada</td></tr>
-                                        <tr><td class="px-2.5 py-1.5">Sesión 2</td><td class="px-2.5 py-1.5 text-right font-medium text-emerald-600">Realizada</td></tr>
-                                        <tr><td class="px-2.5 py-1.5">Sesión 3</td><td class="px-2.5 py-1.5 text-right font-medium text-amber-600">Pendiente</td></tr>
-                                        <tr><td class="px-2.5 py-1.5">Fotografías</td><td class="px-2.5 py-1.5 text-right font-medium text-emerald-600">Recibidas</td></tr>
-                                        <tr><td class="px-2.5 py-1.5">Evidencias sesión 1</td><td class="px-2.5 py-1.5 text-right font-medium text-emerald-600">Recibidas</td></tr>
-                                        <tr><td class="px-2.5 py-1.5">Listado de asistencia</td><td class="px-2.5 py-1.5 text-right font-medium text-emerald-600">Recibido</td></tr>
-                                        <tr><td class="px-2.5 py-1.5">Video del prototipo</td><td class="px-2.5 py-1.5 text-right font-medium text-amber-600">Pendiente</td></tr>
-                                    </tbody>
-                                </table>
-                                <p class="text-xs text-slate-500 mt-2"><strong>Pendiente:</strong> Sesión 3 y video del prototipo.</p>
-                            </div>
-
-                            <hr class="border-slate-100">
-
-                            <!-- Grupo 2 -->
-                            <div>
-                                <h4 class="text-xs font-bold text-emerald-700 uppercase tracking-wider mb-2">Grupo 2 (Completado)</h4>
-                                <p class="text-xs text-slate-600">Sesiones 1, 2 y 3 completadas, con fotografías, evidencias, listado y video de prototipo entregados.</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="p-4 bg-slate-50 border-t border-slate-100 text-xs text-slate-600">
-                        <strong class="text-slate-900">Pendiente principal (Grupo 1):</strong> Completar la sesión 3 y entregar el video del prototipo.
-                    </div>
-                </div>
-
-                <!-- 2.3 Centro Escolar Ciudad Jardín -->
-                <div class="bg-white rounded-xl shadow-sm border border-slate-200 flex flex-col justify-between overflow-hidden">
-                    <div>
-                        <div class="p-5 border-b border-slate-100 bg-emerald-50/50 flex justify-between items-start">
-                            <div>
-                                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Sesiones completadas</span>
-                                <h3 class="font-bold text-slate-900 text-lg mt-2">Centro Escolar Ciudad Jardín</h3>
-                            </div>
-                        </div>
-                        <div class="p-5">
-                            <table class="w-full text-sm text-left text-slate-600 mb-4">
-                                <thead class="text-xs uppercase bg-slate-100 text-slate-700">
-                                    <tr>
-                                        <th class="px-3 py-2 rounded-l-lg">Actividad o evidencia</th>
-                                        <th class="px-3 py-2 rounded-r-lg text-right">Estado</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="divide-y divide-slate-100">
-                                    <tr><td class="px-3 py-2">Sesiones 1, 2 y 3</td><td class="px-3 py-2 text-right font-medium text-emerald-600">Completadas</td></tr>
-                                    <tr><td class="px-3 py-2">Fotografías</td><td class="px-3 py-2 text-right font-medium text-emerald-600">Recibidas</td></tr>
-                                    <tr><td class="px-3 py-2">Evidencias</td><td class="px-3 py-2 text-right font-medium text-emerald-600">Recibidas</td></tr>
-                                    <tr><td class="px-3 py-2">Listado de asistencia</td><td class="px-3 py-2 text-right font-medium text-emerald-600">Recibido</td></tr>
-                                    <tr><td class="px-3 py-2">Video del prototipo</td><td class="px-3 py-2 text-right font-medium text-emerald-600">Recibido</td></tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                    <div class="p-4 bg-emerald-50/50 border-t border-slate-100 text-xs text-emerald-800">
-                        <strong class="text-emerald-900">Estado final:</strong> Las tres sesiones y las evidencias solicitadas se encuentran completas.
-                    </div>
-                </div>
-
-            </div>
-        </section>
-
-        <!-- Section 3 & 4: Cohorte 1 y 0 -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-            
-            <!-- Cohorte 1 -->
-            <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-                <h2 class="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
-                    <i data-lucide="check-circle" class="w-5 h-5 text-emerald-600"></i>
-                    3. Cohorte 1 – Estado de avance
-                </h2>
-                <div class="space-y-3">
-                    <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-100">
-                        <span class="font-medium text-slate-800 text-sm">Complejo Educativo Aminta de Montiel</span>
-                        <span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-emerald-100 text-emerald-800">Completado</span>
-                    </div>
-                    <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-100">
-                        <span class="font-medium text-slate-800 text-sm">Centro Escolar Dolores Souza</span>
-                        <span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-emerald-100 text-emerald-800">Completado</span>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Cohorte 0 -->
-            <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-                <h2 class="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
-                    <i data-lucide="check-circle" class="w-5 h-5 text-emerald-600"></i>
-                    4. Cohorte 0 – Estado de avance
-                </h2>
-                <div class="space-y-3">
-                    <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-100">
-                        <span class="font-medium text-slate-800 text-sm">Instituto Nacional de Nueva Guadalupe</span>
-                        <span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-emerald-100 text-emerald-800">Completado</span>
-                    </div>
-                    <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-100">
-                        <span class="font-medium text-slate-800 text-sm">Centro Escolar María Luisa Parada</span>
-                        <span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-emerald-100 text-emerald-800">Completado</span>
-                    </div>
-                    <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-100">
-                        <span class="font-medium text-slate-800 text-sm">Complejo Educativo Mario Gómez</span>
-                        <span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-emerald-100 text-emerald-800">Completado</span>
-                    </div>
-                </div>
-            </section>
-
+        <div class="field">
+          <label for="participantName">
+            Nombre de la persona <span class="required-mark">*</span>
+          </label>
+          <input
+            type="text"
+            id="participantName"
+            name="Nombre del Participante"
+            placeholder="Ej. María José Rodríguez"
+            autocomplete="name"
+            minlength="2"
+            maxlength="120"
+            required
+          />
+          <div class="hint">Escribe tu nombre completo tal como aparecerá en el concurso.</div>
         </div>
 
-    </main>
+        <div class="field">
+          <label for="photoInput">
+            Fotografía para el concurso <span class="required-mark">*</span>
+          </label>
 
-    <!-- Footer -->
-    <footer class="bg-white border-t border-slate-200 mt-12 py-6 text-center text-xs text-slate-500">
-        <p>Proyecto Agustine – Componente 1 • Monitoreo y Seguimiento Socioformativo</p>
-    </footer>
+          <div
+            id="dropzone"
+            class="dropzone"
+            tabindex="0"
+            role="button"
+            aria-label="Seleccionar o arrastrar fotografía para el concurso"
+          >
+            <input
+              type="file"
+              id="photoInput"
+              name="attachment"
+              class="file-input-hidden"
+              accept="image/jpeg,image/png,image/webp"
+              required
+            />
 
-    <!-- Initialize Lucide Icons -->
-    <script>
-        lucide.createIcons();
-    </script>
+            <div id="dropzoneEmpty">
+              <div class="dropzone-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="17 8 12 3 7 8" />
+                  <line x1="12" y1="3" x2="12" y2="15" />
+                </svg>
+              </div>
+              <p class="dropzone-title">Haz clic para elegir una foto o arrástrala aquí</p>
+              <p class="dropzone-subtitle">Formatos aceptados: JPG, PNG o WebP (máx. 25 MB; se optimiza automáticamente si supera 3.5 MB)</p>
+            </div>
+
+            <div id="previewCard" class="preview-card">
+              <div class="preview-image-wrap">
+                <img id="previewImage" alt="Vista previa de la fotografía seleccionada" />
+              </div>
+              <div class="preview-meta">
+                <div class="preview-info">
+                  <div id="previewFilename" class="preview-filename"></div>
+                  <div id="previewDetails" class="preview-details"></div>
+                </div>
+                <button type="button" id="removePhotoBtn" class="btn-secondary">Cambiar foto</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" id="submitBtn" class="btn-primary">
+          <span class="spinner" aria-hidden="true"></span>
+          <span id="submitBtnText">Enviar fotografía al concurso</span>
+        </button>
+
+        <p class="footer-note">
+          La participación se enviará al correo oficial del concurso: <strong>milton.parada@fusalmo.org</strong>
+        </p>
+      </form>
+
+      <div id="successPanel" class="success-panel" role="status" aria-live="polite">
+        <div class="success-icon" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+        </div>
+        <h2>¡Participación enviada!</h2>
+        <p id="successMessage"></p>
+        <button type="button" id="resetBtn" class="btn-secondary">Enviar otra participación</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      /**
+       * Configuración arquitectónica centralizada.
+       * - transport: 'formsubmit' (sin backend propio) | 'custom' (para endpoint propio / Google Apps Script)
+       * - customEndpoint: URL de API propia si en el futuro migras fuera de FormSubmit
+       */
+      const CONFIG = {
+        targetEmail: 'milton.parada@fusalmo.org',
+        transport: 'formsubmit',
+        customEndpoint: '',
+        allowedMimeTypes: ['image/jpeg', 'image/png', 'image/webp'],
+        maxRawBytes: 25 * 1024 * 1024,     // 25 MB máximo de archivo original
+        optimizeThresholdBytes: 3.5 * 1024 * 1024, // Comprimir si supera 3.5 MB
+        maxTargetBytes: 3.8 * 1024 * 1024,  // Límite seguro para infraestructura serverless (~4.5 MB total)
+        maxImageDimension: 2400             // Lado máximo en px tras optimización
+      };
+
+      const form = document.getElementById('contestForm');
+      const nameInput = document.getElementById('participantName');
+      const subjectInput = document.getElementById('subjectInput');
+      const photoInput = document.getElementById('photoInput');
+      const dropzone = document.getElementById('dropzone');
+      const dropzoneEmpty = document.getElementById('dropzoneEmpty');
+      const previewCard = document.getElementById('previewCard');
+      const previewImage = document.getElementById('previewImage');
+      const previewFilename = document.getElementById('previewFilename');
+      const previewDetails = document.getElementById('previewDetails');
+      const removePhotoBtn = document.getElementById('removePhotoBtn');
+      const submitBtn = document.getElementById('submitBtn');
+      const submitBtnText = document.getElementById('submitBtnText');
+      const errorBox = document.getElementById('errorBox');
+      const localFileNotice = document.getElementById('localFileNotice');
+      const successPanel = document.getElementById('successPanel');
+      const successMessage = document.getElementById('successMessage');
+      const resetBtn = document.getElementById('resetBtn');
+
+      let preparedFile = null;
+      let previewObjectUrl = null;
+      const isLocalFileProtocol = window.location.protocol === 'file:';
+
+      if (isLocalFileProtocol && CONFIG.transport === 'formsubmit') {
+        localFileNotice.classList.add('visible');
+      }
+
+      function showError(message) {
+        errorBox.textContent = message;
+        errorBox.classList.add('visible');
+        errorBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      function clearError() {
+        errorBox.textContent = '';
+        errorBox.classList.remove('visible');
+      }
+
+      function formatBytes(bytes) {
+        if (bytes < 1024) return `${bytes} B`;
+        if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+        return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+      }
+
+      function setLoading(isLoading, label) {
+        submitBtn.disabled = isLoading;
+        submitBtn.classList.toggle('loading', isLoading);
+        submitBtnText.textContent = label || (isLoading ? 'Enviando fotografía...' : 'Enviar fotografía al concurso');
+      }
+
+      function revokePreviewUrl() {
+        if (previewObjectUrl) {
+          URL.revokeObjectURL(previewObjectUrl);
+          previewObjectUrl = null;
+        }
+      }
+
+      function clearSelectedPhoto() {
+        preparedFile = null;
+        photoInput.value = '';
+        revokePreviewUrl();
+        previewImage.removeAttribute('src');
+        previewFilename.textContent = '';
+        previewDetails.textContent = '';
+        previewCard.classList.remove('visible');
+        dropzoneEmpty.style.display = 'block';
+        dropzone.classList.remove('has-file');
+      }
+
+      function loadImageFromFile(file) {
+        return new Promise((resolve, reject) => {
+          const url = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = () => resolve({ img, url });
+          img.onerror = () => {
+            URL.revokeObjectURL(url);
+            reject(new Error('El archivo no es una imagen válida o está dañado.'));
+          };
+          img.src = url;
+        });
+      }
+
+      function canvasToBlob(canvas, type, quality) {
+        return new Promise((resolve) => {
+          canvas.toBlob((blob) => resolve(blob), type, quality);
+        });
+      }
+
+      async function optimizeImageIfNeeded(file, img) {
+        if (file.size <= CONFIG.optimizeThresholdBytes) {
+          return { file, wasOptimized: false, width: img.naturalWidth, height: img.naturalHeight };
+        }
+
+        let targetWidth = img.naturalWidth;
+        let targetHeight = img.naturalHeight;
+        const maxSide = Math.max(targetWidth, targetHeight);
+
+        if (maxSide > CONFIG.maxImageDimension) {
+          const ratio = CONFIG.maxImageDimension / maxSide;
+          targetWidth = Math.round(targetWidth * ratio);
+          targetHeight = Math.round(targetHeight * ratio);
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = targetWidth;
+        canvas.height = targetHeight;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, targetWidth, targetHeight);
+        ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
+
+        const qualities = [0.88, 0.78, 0.68, 0.56];
+        let bestBlob = null;
+
+        for (const q of qualities) {
+          const blob = await canvasToBlob(canvas, 'image/jpeg', q);
+          if (!blob) continue;
+          bestBlob = blob;
+          if (blob.size <= CONFIG.maxTargetBytes) {
+            break;
+          }
+        }
+
+        if (!bestBlob || bestBlob.size > CONFIG.maxTargetBytes) {
+          throw new Error('La imagen sigue siendo demasiado pesada incluso tras comprimirla. Intenta con una versión más ligera.');
+        }
+
+        const baseName = file.name.replace(/\.[^.]+$/, '') || 'fotografia';
+        const optimizedFile = new File([bestBlob], `${baseName}.jpg`, {
+          type: 'image/jpeg',
+          lastModified: Date.now()
+        });
+
+        return {
+          file: optimizedFile,
+          wasOptimized: true,
+          width: targetWidth,
+          height: targetHeight
+        };
+      }
+
+      function syncFileToInput(file) {
+        try {
+          const dt = new DataTransfer();
+          dt.items.add(file);
+          photoInput.files = dt.files;
+        } catch (_) {
+          // Algunos entornos antiguos no permiten asignar photoInput.files; FormData usará preparedFile directamente.
+        }
+      }
+
+      async function handleFileSelection(file) {
+        clearError();
+        if (!file) return;
+
+        if (!CONFIG.allowedMimeTypes.includes(file.type)) {
+          clearSelectedPhoto();
+          showError('Formato no compatible. Por favor selecciona una fotografía JPG, PNG o WebP.');
+          return;
+        }
+
+        if (file.size > CONFIG.maxRawBytes) {
+          clearSelectedPhoto();
+          showError(`La fotografía supera el límite máximo permitido de ${Math.round(CONFIG.maxRawBytes / (1024 * 1024))} MB.`);
+          return;
+        }
+
+        try {
+          setLoading(true, 'Procesando imagen...');
+          const { img, url } = await loadImageFromFile(file);
+          const result = await optimizeImageIfNeeded(file, img);
+
+          revokePreviewUrl();
+          previewObjectUrl = url;
+          preparedFile = result.file;
+          syncFileToInput(result.file);
+
+          previewImage.src = previewObjectUrl;
+          previewFilename.textContent = result.file.name;
+
+          const sizeText = result.wasOptimized
+            ? `${formatBytes(result.file.size)} (optimizada desde ${formatBytes(file.size)})`
+            : formatBytes(result.file.size);
+
+          previewDetails.textContent = `${result.width} × ${result.height} px • ${sizeText}`;
+          dropzoneEmpty.style.display = 'none';
+          previewCard.classList.add('visible');
+          dropzone.classList.add('has-file');
+        } catch (err) {
+          clearSelectedPhoto();
+          showError(err.message || 'No se pudo procesar la fotografía seleccionada.');
+        } finally {
+          setLoading(false);
+        }
+      }
+
+      dropzone.addEventListener('click', (e) => {
+        if (e.target === removePhotoBtn || removePhotoBtn.contains(e.target)) return;
+        if (!preparedFile) {
+          photoInput.click();
+        }
+      });
+
+      dropzone.addEventListener('keydown', (e) => {
+        if ((e.key === 'Enter' || e.key === ' ') && !preparedFile) {
+          e.preventDefault();
+          photoInput.click();
+        }
+      });
+
+      dropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropzone.classList.add('dragover');
+      });
+
+      dropzone.addEventListener('dragleave', () => {
+        dropzone.classList.remove('dragover');
+      });
+
+      dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('dragover');
+        const droppedFile = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (droppedFile) {
+          handleFileSelection(droppedFile);
+        }
+      });
+
+      photoInput.addEventListener('change', () => {
+        const selected = photoInput.files && photoInput.files[0];
+        if (selected) {
+          handleFileSelection(selected);
+        }
+      });
+
+      removePhotoBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        clearError();
+        clearSelectedPhoto();
+        photoInput.click();
+      });
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        clearError();
+
+        const participantName = nameInput.value.trim();
+        if (participantName.length < 2) {
+          showError('Por favor ingresa el nombre completo de la persona participante (mínimo 2 caracteres).');
+          nameInput.focus();
+          return;
+        }
+
+        if (!preparedFile) {
+          showError('Por favor selecciona una fotografía para enviar al concurso.');
+          dropzone.focus();
+          return;
+        }
+
+        subjectInput.value = `Concurso de Fotografía - Participación de ${participantName}`;
+
+        // Si se abre localmente via file:// con FormSubmit, usar envío HTTP tradicional del formulario para evitar bloqueo CORS de origen null.
+        if (CONFIG.transport === 'formsubmit' && isLocalFileProtocol) {
+          setLoading(true, 'Enviando fotografía...');
+          form.submit();
+          return;
+        }
+
+        const endpoint = CONFIG.transport === 'custom' && CONFIG.customEndpoint
+          ? CONFIG.customEndpoint
+          : `https://formsubmit.co/ajax/${encodeURIComponent(CONFIG.targetEmail)}`;
+
+        const payload = new FormData();
+        payload.append('Nombre del Participante', participantName);
+        payload.append('attachment', preparedFile, preparedFile.name);
+        payload.append('_subject', subjectInput.value);
+        payload.append('_template', 'table');
+        payload.append('_captcha', 'false');
+        payload.append('_honey', '');
+
+        try {
+          setLoading(true, 'Enviando fotografía...');
+
+          const response = await fetch(endpoint, {
+            method: 'POST',
+            body: payload,
+            headers: {
+              Accept: 'application/json'
+            }
+          });
+
+          const data = await response.json().catch(() => ({}));
+
+          if (!response.ok || data.success === false || data.success === 'false') {
+            throw new Error(
+              data.message ||
+              'No fue posible enviar la fotografía en este momento. Verifica tu conexión o inténtalo nuevamente.'
+            );
+          }
+
+          form.style.display = 'none';
+          localFileNotice.classList.remove('visible');
+          successMessage.textContent = `Gracias, ${participantName}. Tu fotografía "${preparedFile.name}" fue enviada correctamente a ${CONFIG.targetEmail}.`;
+          successPanel.classList.add('visible');
+        } catch (err) {
+          showError(err.message || 'Ocurrió un error inesperado al enviar tu participación.');
+        } finally {
+          setLoading(false);
+        }
+      });
+
+      resetBtn.addEventListener('click', () => {
+        form.reset();
+        clearSelectedPhoto();
+        clearError();
+        successPanel.classList.remove('visible');
+        form.style.display = 'block';
+        if (isLocalFileProtocol && CONFIG.transport === 'formsubmit') {
+          localFileNotice.classList.add('visible');
+        }
+        nameInput.focus();
+      });
+    })();
+  </script>
 </body>
 </html>
